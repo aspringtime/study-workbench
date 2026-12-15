@@ -89,7 +89,7 @@ export default function Tasks() {
           <h1 className="page-title">任务</h1>
           <div className="page-sub">还有 {openCount} 件没做完，全部 {all.length} 件</div>
         </div>
-        <div className="row" style={{ gap: 6 }}>
+        <div className="seg">
           {(
             [
               ['open', '未完成'],
@@ -97,11 +97,7 @@ export default function Tasks() {
               ['done', '已完成'],
             ] as [Filter, string][]
           ).map(([k, label]) => (
-            <button
-              key={k}
-              className={filter === k ? 'btn sm primary' : 'btn sm ghost'}
-              onClick={() => setFilter(k)}
-            >
+            <button key={k} className={filter === k ? 'on' : undefined} onClick={() => setFilter(k)}>
               {label}
             </button>
           ))}

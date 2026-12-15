@@ -58,23 +58,18 @@ export function WordCard() {
     }
   }
 
-  const chip = (active: boolean) =>
-    active
-      ? { background: 'var(--accent-dim)', borderColor: 'transparent', color: 'var(--accent)' }
-      : { background: 'transparent', borderColor: 'transparent', color: 'var(--muted)' }
-
   return (
     <div className="card">
-      <div className="card-title" style={{ marginBottom: 10 }}>
+      <div className="card-title" style={{ marginBottom: 12 }}>
         <span>今日单词</span>
         <button
           className="btn sm"
           style={{
-            padding: '2px 8px',
+            padding: '2px 9px',
             fontSize: 11,
             ...(highOnly
-              ? { background: 'var(--warn)', borderColor: 'transparent', color: '#241a00', fontWeight: 600 }
-              : chip(false)),
+              ? { background: 'var(--warn)', borderColor: 'transparent', color: '#241a00', fontWeight: 650 }
+              : { background: 'transparent', borderColor: 'var(--border)', color: 'var(--muted)' }),
           }}
           onClick={() => setHighOnly((v) => !v)}
           title="只抽 COCA 词频前 2000 的常用词"
@@ -83,40 +78,22 @@ export function WordCard() {
         </button>
       </div>
 
-      <div className="row" style={{ gap: 3, marginBottom: 12 }}>
+      <div className="seg" style={{ marginBottom: 14 }}>
         {LEVELS.map(([k, label]) => (
-          <button key={k} className="btn sm" onClick={() => setLevel(k)} style={chip(level === k)}>
+          <button key={k} className={level === k ? 'on' : undefined} onClick={() => setLevel(k)}>
             {label}
           </button>
         ))}
       </div>
 
-      <div style={{ minHeight: 92 }}>
-        <div
-          style={{
-            fontSize: 25,
-            fontWeight: 650,
-            letterSpacing: '-0.01em',
-            lineHeight: 1.25,
-            wordBreak: 'break-word',
-            opacity: loading ? 0.4 : 1,
-            transition: 'opacity .15s',
-          }}
-        >
+      <div style={{ minHeight: 96 }}>
+        <div className="word-hero" style={{ opacity: loading ? 0.35 : 1 }}>
           {entry?.word ?? '…'}
         </div>
-        <div className="tiny muted mono" style={{ marginTop: 2 }}>
+        <div className="tiny muted mono" style={{ marginTop: 4 }}>
           {entry ? `${entry.level}${entry.freqLabel ? ' · ' + entry.freqLabel : ''}` : ''}
         </div>
-        <div
-          style={{
-            marginTop: 10,
-            fontSize: 13.5,
-            lineHeight: 1.7,
-            color: 'var(--text-dim)',
-            opacity: loading ? 0.4 : 1,
-          }}
-        >
+        <div className="word-hero-meaning" style={{ opacity: loading ? 0.35 : 1 }}>
           {entry?.meaning ?? ''}
         </div>
       </div>

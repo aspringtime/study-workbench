@@ -173,11 +173,12 @@ export default function Notes() {
                 onChange={(e) => setQ(e.target.value)}
               />
             </div>
-            <div className="row" style={{ gap: 4, flexWrap: 'wrap' }}>
+            <div className="seg" style={{ width: '100%', display: 'flex' }}>
               {KINDS.map((k) => (
                 <button
                   key={k.key}
-                  className={cn('btn sm', kind === k.key ? 'primary' : 'ghost')}
+                  style={{ flex: 1 }}
+                  className={kind === k.key ? 'on' : undefined}
                   onClick={() => setKind(k.key)}
                 >
                   {k.label}

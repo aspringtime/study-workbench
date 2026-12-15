@@ -60,6 +60,26 @@ export function useTheme() {
   return { theme, toggle }
 }
 
+/* ---------------- 卡片聚光灯 ---------------- */
+
+/**
+ * 鼠标移到卡片上时，把指针位置写进 --mx / --my，
+ * CSS 用它画一圈跟着鼠标走的柔光。全局一个监听器，卡片再多也不增加开销。
+ */
+export function useCardSpotlight() {
+  useEffect(() => {
+    const onMove = (e: PointerEvent) => {
+      const el = (e.target as Element | null)?.closest?.('.card')
+      if (!el) return
+      const r = el.getBoundingClientRect()
+      ;(el as HTMLElement).style.setProperty('--mx', `${e.clientX - r.left}px`)
+      ;(el as HTMLElement).style.setProperty('--my', `${e.clientY - r.top}px`)
+    }
+    document.addEventListener('pointermove', onMove, { passive: true })
+    return () => document.removeEventListener('pointermove', onMove)
+  }, [])
+}
+
 /* ---------------- 小工具 ---------------- */
 
 export function cn(...parts: (string | false | null | undefined)[]) {

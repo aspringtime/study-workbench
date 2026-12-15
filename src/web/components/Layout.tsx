@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useState, type ComponentType } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { useDueCards, useToday } from '../lib/hooks'
 import { useTimer } from '../lib/timer'
-import { cn, useTheme } from '../lib/ui'
+import { cn, useCardSpotlight, useTheme } from '../lib/ui'
 import { formatClock } from '@shared/dates'
 import { Modal } from './Modal'
 import {
@@ -41,7 +41,7 @@ function MiniTimer() {
   const active = state.running || state.left < state.total - 0.5
   if (!active) {
     return (
-      <div className="mini-timer" style={{ opacity: 0.75 }}>
+      <div className="mini-timer" style={{ opacity: 0.7 }}>
         <span className="dot" style={{ background: 'var(--muted)', boxShadow: 'none', animation: 'none' }} />
         <div style={{ minWidth: 0 }}>
           <div className="label">番茄钟待机</div>
@@ -57,7 +57,7 @@ function MiniTimer() {
       className="mini-timer"
       onClick={() => (state.running ? pause() : start())}
       title={state.running ? '暂停' : '继续'}
-      style={{ textAlign: 'left', cursor: 'pointer' }}
+      style={{ cursor: 'pointer' }}
     >
       <span className="dot" style={state.running ? undefined : { background: 'var(--warn)' }} />
       <div style={{ minWidth: 0 }}>
@@ -68,10 +68,19 @@ function MiniTimer() {
   )
 }
 
+type NavItem = {
+  to: string
+  label: string
+  icon: ComponentType<{ size?: number; className?: string }>
+  badge?: number
+  hot?: boolean
+}
+
 export function Layout() {
   const { data: today } = useToday()
   const { data: dueCards } = useDueCards()
   const { theme, toggle } = useTheme()
+  useCardSpotlight()
   const [tzOpen, setTzOpen] = useState(false)
   const [tz, setTz] = useState(() => localStorage.getItem('wb-timezone') ?? 'auto')
   const due = dueCards?.length ?? 0
@@ -85,20 +94,37 @@ export function Layout() {
     window.location.reload()
   }
 
-  const items = [
-    { to: '/', label: '今日', icon: IconSun, badge: todayTodo || undefined },
-    { to: '/tasks', label: '任务', icon: IconCheckSquare },
-    { to: '/topics', label: '知识地图', icon: IconMap },
-    { to: '/words', label: '词汇', icon: IconVocabulary },
-    { to: '/notes', label: '笔记', icon: IconFileText },
-    { to: '/resources', label: '资料', icon: IconBook },
-    { to: '/review', label: '复习', icon: IconLayers, badge: due || undefined, hot: due > 0 },
-    { to: '/stats', label: '统计', icon: IconChart },
+  const groups: { label: string; items: NavItem[] }[] = [
+    {
+      label: '当下',
+      items: [
+        { to: '/', label: '今日', icon: IconSun, badge: todayTodo || undefined },
+        { to: '/tasks', label: '任务', icon: IconCheckSquare },
+      ],
+    },
+    {
+      label: '积累',
+      items: [
+        { to: '/topics', label: '知识地图', icon: IconMap },
+        { to: '/words', label: '词汇', icon: IconVocabulary },
+        { to: '/notes', label: '笔记', icon: IconFileText },
+        { to: '/resources', label: '资料', icon: IconBook },
+      ],
+    },
+    {
+      label: '回看',
+      items: [
+        { to: '/review', label: '复习', icon: IconLayers, badge: due || undefined, hot: due > 0 },
+        { to: '/stats', label: '统计', icon: IconChart },
+      ],
+    },
   ]
 
   return (
-    <div className="app">
-      <aside className="sidebar">
+    <>
+      <div className="ambient" aria-hidden />
+      <div className="app">
+        <aside className="sidebar">
         <div className="brand">
           <div className="brand-mark">学</div>
           <div>
@@ -108,17 +134,22 @@ export function Layout() {
         </div>
 
         <nav className="nav">
-          {items.map(({ to, label, icon: Icon, badge, hot }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={to === '/'}
-              className={({ isActive }) => cn('nav-item', isActive && 'active')}
-            >
-              <Icon className="nav-icon" />
-              <span className="nav-text">{label}</span>
-              {badge ? <span className={cn('nav-badge', hot && 'hot')}>{badge}</span> : null}
-            </NavLink>
+          {groups.map((g) => (
+            <div key={g.label}>
+              <div className="nav-group-label">{g.label}</div>
+              {g.items.map(({ to, label, icon: Icon, badge, hot }) => (
+                <NavLink
+                  key={to}
+                  to={to}
+                  end={to === '/'}
+                  className={({ isActive }) => cn('nav-item', isActive && 'active')}
+                >
+                  <Icon className="nav-icon" />
+                  <span className="nav-text">{label}</span>
+                  {badge ? <span className={cn('nav-badge', hot && 'hot')}>{badge}</span> : null}
+                </NavLink>
+              ))}
+            </div>
           ))}
         </nav>
 
@@ -148,7 +179,7 @@ export function Layout() {
         title="按哪个时区算「今天」"
         onClose={() => setTzOpen(false)}
       >
-        <div className="tiny muted" style={{ marginBottom: 14, lineHeight: 1.6 }}>
+        <div className="tiny muted" style={{ marginBottom: 14, lineHeight: 1.7 }}>
           任务的日期、热力图、连续天数都跟着这个走。默认跟随设备，出国或者跨时区用时可以手动指定。
         </div>
         <div className="col" style={{ gap: 6 }}>
@@ -170,6 +201,7 @@ export function Layout() {
           ))}
         </div>
       </Modal>
-    </div>
+      </div>
+    </>
   )
 }

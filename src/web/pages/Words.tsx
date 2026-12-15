@@ -81,11 +81,6 @@ export default function Words() {
     }
   }
 
-  const chip = (active: boolean) =>
-    active
-      ? { background: 'var(--accent-dim)', borderColor: 'transparent', color: 'var(--accent)' }
-      : { background: 'transparent', borderColor: 'var(--border)', color: 'var(--text-dim)' }
-
   return (
     <>
       <div className="page-head">
@@ -96,21 +91,15 @@ export default function Words() {
             {stats?.byFreq?.[1] ?? 0} · 低频 {stats?.byFreq?.[2] ?? 0}
           </div>
         </div>
-        <div className="row wrap" style={{ gap: 8 }}>
-          <button
-            className="btn sm"
-            style={mode === 'browse' ? { background: 'var(--accent-dim)', borderColor: 'transparent', color: 'var(--accent)' } : undefined}
-            onClick={() => setMode('browse')}
-          >
-            词库
-          </button>
-          <button
-            className="btn sm"
-            style={mode === 'dictation' ? { background: 'var(--accent-dim)', borderColor: 'transparent', color: 'var(--accent)' } : undefined}
-            onClick={() => setMode('dictation')}
-          >
-            默写
-          </button>
+        <div className="row wrap" style={{ gap: 10 }}>
+          <div className="seg">
+            <button className={mode === 'browse' ? 'on' : undefined} onClick={() => setMode('browse')}>
+              词库
+            </button>
+            <button className={mode === 'dictation' ? 'on' : undefined} onClick={() => setMode('dictation')}>
+              默写
+            </button>
+          </div>
           {mode === 'browse' && (
             <div style={{ position: 'relative' }}>
               <IconSearch
@@ -135,23 +124,29 @@ export default function Words() {
         </div>
       </div>
 
-      <div className="row wrap" style={{ gap: 8, marginBottom: 16 }}>
-        {LEVELS.map(([k, label]) => (
-          <button key={k} className="btn sm" style={chip(level === k)} onClick={() => setLevel(k)}>
-            {label}
-          </button>
-        ))}
-        <span style={{ width: 14 }} />
-        {FREQS.map(([k, label]) => (
-          <button key={k} className="btn sm" style={chip(freq === k)} onClick={() => setFreq(k)}>
-            {label}
-          </button>
-        ))}
-        <span style={{ width: 14 }} />
+      <div className="row wrap" style={{ gap: 10, marginBottom: 18 }}>
+        <div className="seg">
+          {LEVELS.map(([k, label]) => (
+            <button key={k} className={level === k ? 'on' : undefined} onClick={() => setLevel(k)}>
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className="seg">
+          {FREQS.map(([k, label]) => (
+            <button key={k} className={freq === k ? 'on' : undefined} onClick={() => setFreq(k)}>
+              {label}
+            </button>
+          ))}
+        </div>
         {mode === 'browse' && (
           <button
             className="btn sm"
-            style={chip(shuffle)}
+            style={
+              shuffle
+                ? { background: 'var(--accent-dim)', borderColor: 'transparent', color: 'var(--accent)' }
+                : undefined
+            }
             onClick={() => {
               setShuffle((v) => !v)
               setSeed(Math.floor(Math.random() * 1e9))

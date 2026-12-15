@@ -4,15 +4,15 @@ import { schedule } from '@shared/srs'
 import { humanDate, todayStr } from '@shared/dates'
 import { api } from '../lib/api'
 import { useAllCards, useDueCards } from '../lib/hooks'
-import { cn, toast } from '../lib/ui'
+import { toast } from '../lib/ui'
 import { Modal } from '../components/Modal'
 import { IconPlus, IconTrash } from '../components/icons'
 
-const RATINGS: { key: ReviewRating; label: string; hint: string }[] = [
-  { key: 'again', label: '忘了', hint: '重来' },
-  { key: 'hard', label: '勉强', hint: '有点卡' },
-  { key: 'good', label: '记得', hint: '正常' },
-  { key: 'easy', label: '太简单', hint: '秒了' },
+const RATINGS: { key: ReviewRating; label: string; hint: string; kbd: string }[] = [
+  { key: 'again', label: '忘了', hint: '重来', kbd: '1' },
+  { key: 'hard', label: '勉强', hint: '有点卡', kbd: '2' },
+  { key: 'good', label: '记得', hint: '正常', kbd: '3' },
+  { key: 'easy', label: '太简单', hint: '秒了', kbd: '4' },
 ]
 
 function fmtInterval(days: number): string {
@@ -141,13 +141,15 @@ export default function Review() {
               : `今天没有到期卡片 · 卡片库共 ${allCards?.length ?? 0} 张`}
           </div>
         </div>
-        <div className="row" style={{ gap: 6 }}>
-          <button className={cn('btn sm', tab === 'review' ? 'primary' : 'ghost')} onClick={() => setTab('review')}>
-            开始复习
-          </button>
-          <button className={cn('btn sm', tab === 'library' ? 'primary' : 'ghost')} onClick={() => setTab('library')}>
-            卡片库
-          </button>
+        <div className="row" style={{ gap: 10 }}>
+          <div className="seg">
+            <button className={tab === 'review' ? 'on' : undefined} onClick={() => setTab('review')}>
+              开始复习
+            </button>
+            <button className={tab === 'library' ? 'on' : undefined} onClick={() => setTab('library')}>
+              卡片库
+            </button>
+          </div>
           <button className="btn sm" onClick={() => setAddOpen(true)}>
             <IconPlus size={13} /> 新卡片
           </button>
@@ -212,7 +214,10 @@ export default function Review() {
                       disabled={!flipped || busy}
                       style={{ opacity: flipped ? 1 : 0.55 }}
                     >
-                      <span className="k">{r.label}</span>
+                      <span className="k">
+                        {r.label}
+                        <span className="kbd">{r.kbd}</span>
+                      </span>
                       <span className="iv">{pv ? fmtInterval(pv.dueInDays) : ''}</span>
                     </button>
                   )
